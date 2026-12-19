@@ -1,0 +1,11 @@
+{
+  "name": "lovebox-web",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "setup": "node setup.mjs",
+    "deploy": "wrangler deploy",
+    "dev": "wrangler dev"
+  },
+  "devDependencies": { "wrangler": "4.176.0" }
+}

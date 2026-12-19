@@ -1,0 +1,5 @@
+node_modules/
+.wrangler/
+.dev.vars
+frame/config.json
+__pycache__/

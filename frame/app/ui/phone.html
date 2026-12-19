@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Lovebox Wi-Fi</title>
+<style>
+@font-face { font-family: Shantell; src: url(/shantell.woff2) format("woff2"); font-weight: 300 800; }
+* { box-sizing: border-box; -webkit-tap-highlight-color: transparent; } [hidden] { display: none !important; }
+body { margin: 0 auto; max-width: 480px; padding: 30px 22px 40px; background: #c3d6f4; color: #1c2757; font: 500 19px/1.35 Shantell, sans-serif; }
+h1 { font-size: 34px; line-height: 1.08; margin: 0 0 18px; overflow-wrap: anywhere; } p { margin: 0 0 18px; } .error { color: #a81f0d; font-weight: 700; }
+button, input { font: inherit; color: inherit; border-radius: 0; border: 0; background: none; padding: 0; width: 100%; text-align: left; }
+#list button { display: flex; align-items: center; gap: 10px; min-height: 60px; border-top: 2px solid #aec5ea; font-size: 22px; } #list button:last-child { border-bottom: 2px solid #aec5ea; }
+#list b { flex: 1; font-weight: 600; overflow: hidden; text-overflow: ellipsis; } small { font-size: 16px; }
+button:disabled { opacity: .45; }
+label { display: block; } input { height: 52px; font-size: 22px; border-bottom: 3px solid #1c2757; margin-bottom: 18px; } input:focus { outline: none; border-color: #d83a24; }
+input[type=checkbox] { width: 26px; height: 26px; margin: 0; accent-color: #1c2757; } .check { display: flex; align-items: center; gap: 12px; margin-bottom: 24px; min-height: 44px; }
+.primary { background: #d83a24; color: #fff; font-weight: 700; font-size: 22px; min-height: 58px; text-align: center; } .plain { min-height: 56px; margin-top: 8px; text-decoration: underline; text-underline-offset: 5px; }
+button:focus-visible { outline: 3px solid #1c2757; }
+</style>
+</head>
+<body>
+<section id="choose"><h1>Which Wi-Fi should the frame use?</h1><p id="error" class="error" hidden></p><div id="list"></div><button id="other" class="plain">My network isn't listed</button></section>
+<form id="form" hidden>
+  <h1 id="title"></h1>
+  <label id="nameBox">Network name<input id="name" autocapitalize="none" autocorrect="off" autocomplete="off" maxlength="32"></label>
+  <label id="passBox">Password<input id="pass" type="password" autocapitalize="none" autocorrect="off" autocomplete="off" maxlength="63"></label>
+  <label class="check" id="showBox"><input id="show" type="checkbox">Show password</label>
+  <p id="formError" class="error" hidden></p>
+  <button class="primary">Connect the frame</button><button type="button" id="back" class="plain">Choose another network</button>
+</form>
+<section id="done" hidden><h1>Now look at the frame</h1><p>It's joining <b id="joined"></b>. Pictures will come back in under a minute.</p><p>If the password was wrong, the frame will show these codes again so you can retry.</p><p>Your phone will go back to its usual connection.</p></section>
+<script>
+const $ = (id) => document.getElementById(id);
+let net = null;
+const show = (id) => { for (const s of ["choose", "form", "done"]) $(s).hidden = s !== id; scrollTo(0, 0); };
+function pick(n) {
+  net = n;
+  $("title").textContent = n ? n.ssid : "Type your network";
+  $("nameBox").hidden = !!n;
+  const open = n && (!n.locked || n.saved);
+  $("passBox").hidden = $("showBox").hidden = open;
+  $("pass").value = ""; $("formError").hidden = true;
+  show("form");
+  if (!open) (n ? $("pass") : $("name")).focus();
+}
+async function load() {
+  try {
+    const s = await (await fetch("/state")).json();
+    $("error").hidden = !s.error; $("error").textContent = s.error || "";
+    $("list").replaceChildren(...s.networks.map((n) => {
+      const b = document.createElement("button"), name = document.createElement("b"), tag = document.createElement("small");
+      name.textContent = n.ssid; tag.textContent = n.login ? "Needs a username" : n.saved ? "Saved" : n.locked ? "" : "No password";
+      b.append(name, tag); b.disabled = n.login; b.onclick = () => pick(n); return b;
+    }));
+  } catch { setTimeout(load, 2000); }
+}
+$("other").onclick = () => pick(null);
+$("back").onclick = () => show("choose");
+$("show").onchange = () => { $("pass").type = $("show").checked ? "text" : "password"; };
+$("form").onsubmit = async (e) => {
+  e.preventDefault();
+  const ssid = net ? net.ssid : $("name").value;
+  const err = (t) => { $("formError").textContent = t; $("formError").hidden = false; };
+  try {
+    const r = await fetch("/join", { method: "POST", body: JSON.stringify({ ssid, password: $("pass").value, hidden: !net }) });
+    if (!r.ok) return err(await r.text());
+    $("joined").textContent = ssid; show("done");
+  } catch { err("The frame didn't answer. Check that your phone is still on Lovebox-Setup."); }
+};
+load();
+</script>
+</body>
+</html>

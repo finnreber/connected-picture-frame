@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, user-scalable=no">
+  <title>Lovebox</title>
+  <link rel="stylesheet" href="/ui/frame.css">
+</head>
+<body>
+  <main id="stage">
+    <img id="a" alt=""><img id="b" alt="">
+    <p id="caption"></p>
+    <div id="welcome" hidden>
+      <svg viewBox="0 0 220 150"><path class="sheet" d="M8 10h204v130H8z"/><path class="scribble" d="M110 118C70 92 48 70 58 48c9-19 38-18 51 8 12-27 44-28 53-7 9 23-16 46-52 69"/></svg>
+      <p id="welcomeText"></p>
+    </div>
+    <button id="fresh" hidden>There's a new one!</button>
+    <button id="noWifi" hidden>No Wi-Fi. Tap to fix</button>
+    <div id="bar" hidden>
+      <p id="info"></p>
+      <button id="newest">Newest</button>
+      <button id="pin">Keep this</button>
+      <button id="slideshow" role="switch"><i></i>Slideshow</button>
+      <button id="openGallery">Gallery</button>
+      <button id="openSettings">Wi-Fi</button>
+    </div>
+  </main>
+
+  <section id="gallery" class="page" hidden>
+    <header id="galleryBar">
+      <button data-close>Back</button>
+      <button data-filter="all" class="push" aria-pressed="true">Everything</button>
+      <button data-filter="drawing">Drawings</button>
+      <button data-filter="photo">Photos</button>
+      <button id="startDelete">Delete</button>
+    </header>
+    <header id="deleteBar" hidden>
+      <button id="stopDelete">Cancel</button>
+      <p>Tap the ones to delete</p>
+      <button id="doDelete" class="go">Delete</button>
+    </header>
+    <div id="grid" class="scroll"></div>
+    <div class="arrows" data-for="grid">
+      <button data-go="-1" aria-label="Up"><svg viewBox="0 0 24 24"><path d="m5 15 7-7 7 7"/></svg></button>
+      <button data-go="1" aria-label="Down"><svg viewBox="0 0 24 24"><path d="m5 9 7 7 7-7"/></svg></button>
+    </div>
+  </section>
+
+  <section id="settings" class="page" hidden>
+    <header><button data-close>Back</button><p id="wifiNow"></p><button id="rescan">Look again</button></header>
+    <div class="cols">
+      <div class="scroll" id="networks"></div>
+      <div class="side">
+        <button id="usePhone" class="go">Use my phone instead</button>
+        <button id="hiddenNet">Type a network name</button>
+        <button id="forget" hidden>Forget this network</button>
+        <div class="power"><button id="restart">Restart</button><button id="off">Turn off</button><button id="desktop">Desktop</button></div>
+      </div>
+    </div>
+  </section>
+
+  <section id="setup" class="page" hidden>
+    <h1>Let's get on the Wi-Fi</h1>
+    <div class="codes">
+      <div><img id="qrWifi" alt="Code for joining Lovebox-Setup"><p><strong>First, scan this</strong>with your phone's camera and join the network.</p></div>
+      <div><img id="qrPage" alt="Code for opening the setup page"><p><strong>Then pick your Wi-Fi</strong>on the page that opens. If it doesn't open, scan this one.</p></div>
+    </div>
+    <p id="setupError" class="error"></p>
+    <p class="byhand">By hand: join <b id="sName"></b>, password <b id="sPass"></b>, then go to <b>10.42.0.1</b></p>
+    <footer><button id="setupHere">Type it on this screen</button><button id="setupClose" class="push">Back to pictures</button></footer>
+  </section>
+
+  <section id="password" class="page" hidden>
+    <header><button id="pwBack">Back</button><p id="pwTitle"></p></header>
+    <div class="entry"><output id="typed"></output><button id="pwJoin" class="go">Join</button></div>
+    <p id="pwHint"></p>
+    <div id="keys"></div>
+  </section>
+
+  <section id="busy" class="page" hidden><p id="busyText"></p></section>
+  <section id="ask" class="page" hidden><p id="askText"></p><div><button id="askNo">Never mind</button><button id="askYes" class="go"></button></div></section>
+  <script type="module" src="/ui/frame.js"></script>
+</body>
+</html>

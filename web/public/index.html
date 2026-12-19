@@ -1,0 +1,123 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#c3d6f4">
+  <meta name="robots" content="noindex">
+  <title>Lovebox</title>
+  <link rel="manifest" href="/manifest.webmanifest">
+  <link rel="icon" href="/icon-192.png">
+  <link rel="apple-touch-icon" href="/icon-192.png">
+  <link rel="preload" href="/fonts/shantell.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="/app.css">
+</head>
+<body>
+  <svg hidden>
+    <symbol id="i-undo" viewBox="0 0 24 24"><path d="M9 5 4.5 9.5 9 14M5 9.5h9a5.2 5.2 0 0 1 0 10.5h-3"/></symbol>
+    <symbol id="i-redo" viewBox="0 0 24 24"><path d="m15 5 4.5 4.5L15 14M19 9.5h-9a5.2 5.2 0 0 0 0 10.5h3"/></symbol>
+    <symbol id="i-paper" viewBox="0 0 24 24"><path d="M5 3.5h9.5L19 8v12.5H5zM14.5 3.5V8H19"/></symbol>
+    <symbol id="i-photo" viewBox="0 0 24 24"><path d="M3.5 5h17v14h-17zM4 16l5-5.5 4.5 5 2.5-2.5 4.5 4.5"/><circle cx="15.5" cy="9" r="1.3"/></symbol>
+    <symbol id="i-left" viewBox="0 0 24 24"><path d="M5 11a7.3 7.3 0 1 1 1.5 6M4.5 5.5 5 11l5.5-.7"/></symbol>
+    <symbol id="i-right" viewBox="0 0 24 24"><path d="M19 11a7.3 7.3 0 1 0-1.5 6M19.5 5.5 19 11l-5.5-.7"/></symbol>
+    <symbol id="i-flip" viewBox="0 0 24 24"><path d="M12 3v18M9 7v10H3zM15 7v10h6z"/></symbol>
+    <symbol id="i-fill" viewBox="0 0 24 24"><path d="M4 9V5h5M20 9V5h-5M4 15v4h5M20 15v4h-5"/></symbol>
+    <symbol id="i-fit" viewBox="0 0 24 24"><path d="M3.5 5h17v14h-17zM9 5v14M15 5v14"/></symbol>
+  </svg>
+
+  <form id="login" class="login" hidden>
+    <svg class="doodle" viewBox="0 0 220 150" aria-hidden="true">
+      <path class="sheet" d="M8 10h204v130H8z"/>
+      <path class="scribble" d="M110 118C70 92 48 70 58 48c9-19 38-18 51 8 12-27 44-28 53-7 9 23-16 46-52 69"/>
+    </svg>
+    <label for="passcode">What's the passcode?</label>
+    <input id="passcode" type="password" autocomplete="current-password" required>
+    <p id="loginError" class="error" role="alert"></p>
+    <button class="go">Let me in</button>
+  </form>
+
+  <div id="app" hidden>
+    <header>
+      <nav aria-label="Pages">
+        <button id="navMake" aria-current="page">Draw</button>
+        <button id="navSent">Sent</button>
+      </nav>
+      <p id="status" role="status"></p>
+    </header>
+
+    <main id="make">
+      <div class="view">
+        <canvas id="canvas" width="800" height="480" aria-label="Picture for the frame"></canvas>
+        <p id="preview" aria-hidden="true"></p>
+        <div id="drop" hidden>Drop the photo here</div>
+      </div>
+
+      <div id="drawTools">
+        <div class="strip">
+          <button id="undo" aria-label="Undo"><svg><use href="#i-undo"/></svg></button>
+          <button id="redo" aria-label="Redo"><svg><use href="#i-redo"/></svg></button>
+          <button id="clear">Clear</button>
+          <button id="paperToggle" class="push" aria-expanded="false"><svg><use href="#i-paper"/></svg>Paper</button>
+          <button id="modePhoto"><svg><use href="#i-photo"/></svg>Photo</button>
+        </div>
+        <div id="papers" class="papers" role="group" aria-label="Paper color" hidden></div>
+        <label id="sizeRow" class="wedge"><span class="sr">Marker size</span><input id="size" type="range" min="3" max="60" value="8"></label>
+        <div id="colors" class="tray" role="group" aria-label="Markers"></div>
+      </div>
+
+      <div id="photoTools" hidden>
+        <input id="file" type="file" accept="image/jpeg,image/png,image/webp,image/gif" hidden>
+        <div class="strip">
+          <button id="choose">Choose a photo</button>
+          <button id="removePhoto">Remove</button>
+          <button id="modeDraw" class="push">Markers</button>
+        </div>
+        <div id="adjust" hidden>
+          <div class="moves">
+            <button id="left"><svg><use href="#i-left"/></svg>Left</button>
+            <button id="right"><svg><use href="#i-right"/></svg>Right</button>
+            <button id="flip"><svg><use href="#i-flip"/></svg>Flip</button>
+            <button id="fill"><svg><use href="#i-fill"/></svg>Fill</button>
+            <button id="fit"><svg><use href="#i-fit"/></svg>Show all</button>
+          </div>
+          <label class="slide"><span>Zoom</span><input id="zoom" type="range" min="0" max="100" value="0"></label>
+          <label class="slide"><span>Tilt</span><input id="tilt" type="range" min="-45" max="45" step="0.5" value="0"></label>
+        </div>
+      </div>
+
+      <div class="send">
+        <label class="sr" for="caption">Note under the picture</label>
+        <input id="caption" maxlength="140" placeholder="Write her a note" autocomplete="off">
+        <button id="send" class="go">Send</button>
+      </div>
+    </main>
+
+    <main id="sent" hidden>
+      <div class="strip filters" role="group" aria-label="Show">
+        <button data-filter="all" aria-pressed="true">Everything</button>
+        <button data-filter="drawing" aria-pressed="false">Drawings</button>
+        <button data-filter="photo" aria-pressed="false">Photos</button>
+      </div>
+      <p id="empty" hidden></p>
+      <div id="grid"></div>
+      <button id="logout" class="link">Sign out</button>
+    </main>
+  </div>
+
+  <dialog id="viewer">
+    <img id="viewImage" alt="">
+    <div class="about">
+      <p id="viewCaption"></p>
+      <p id="viewMeta"></p>
+      <div class="strip">
+        <button id="viewShow" class="go">Show it again</button>
+        <a id="viewSave" class="button" download>Download</a>
+        <button id="viewDelete">Delete</button>
+        <button id="viewClose" class="push">Close</button>
+      </div>
+    </div>
+  </dialog>
+  <div id="toast" role="status" aria-live="polite"></div>
+  <script type="module" src="/app.js"></script>
+</body>
+</html>
